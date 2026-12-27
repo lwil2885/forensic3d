@@ -21,9 +21,19 @@ def show_metadata(surface):
     print("Comment:", surface.comment)
     print("Revision:", surface.revision)
 
-def plot_x3p(surface, z_scale=1):
-
-    data = surface.data
+def plot_x3p(surface, z_scale=1, height_matrix=None,title="Surface Visualization",
+cmap="vidridis",clim=None):
+   
+   
+    if height_matrix is None:
+      data = surface.data
+    else:
+      if height_matrix.shape !=surface.data.shape:
+        raise ValueError("The height matrix must match the original surface")
+      
+      data = height_matrix
+      
+    
     display_data = data * z_scale #adjust z_scale
 
     ny, nx = data.shape # (1024,7040)
@@ -43,9 +53,10 @@ def plot_x3p(surface, z_scale=1):
     plotter.add_mesh(
         grid,#contain surface geo(look above)
         scalars=data.ravel(order="F"),#values for coloring using Fortran ordering
-        cmap="viridis",#color map
+        cmap=cmap,#color map
         show_edges=False,#dont show every outline
-        scalar_bar_args={"title": "Surface Height"}#color height bar
+        scalar_bar_args={"title": "Surface Height"},#color height bar
+        clim=clim
     )
     
       
@@ -83,7 +94,7 @@ def plot_x3p(surface, z_scale=1):
     )
     plotter.show_bounds(xtitle="X(m)",
     ytitle="Y(m)",ztitle="Z(scaled)",fmt="%.0e")
-    plotter.add_text("Surface Visualization",
+    plotter.add_text(title,
     position='upper_edge')
     plot = plotter.show()
     return plot
