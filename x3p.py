@@ -22,7 +22,7 @@ def show_metadata(surface):
     print("Revision:", surface.revision)
 
 def plot_x3p(surface, z_scale=1, height_matrix=None,title="Surface Visualization",
-cmap="vidridis",clim=None):
+cmap="viridis",clim=None):
    
    
     if height_matrix is None:
