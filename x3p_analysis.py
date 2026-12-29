@@ -244,14 +244,122 @@ verify_intermediate_reconstruction(approximations,details,tolerance=1e-18)
 plot_x3p(surface)
 
 # Coarsest approximation
-plot_x3p(surface, height_matrix=approximations[4])
+plot_x3p(
+    surface,
+    height_matrix=approximations[4],
+    title="Level 4 Approximation",
+    cmap="viridis"
+)
 
 # Finest detail surface
 plot_x3p(surface, height_matrix=details[1])
 
-#Visualize approximation surfaces
+plot_x3p(
+    surface,
+    height_matrix=details[1],
+    title="Level 1 Detail",
+    cmap="coolwarm"
+)
 
-#Visualize detial surfaces
+#COLOR MAP LIMITS FOR APPROXIMATIONS AND DETAILS
+approx_clim = (surface_matrix.min(), surface_matrix.max())
+
+def detail_color_limit(details):
+
+  details_max=[]
+  
+  for level, D in details.items():
+    details_max.append(np.max(np.abs(D)))
+    print(f"Maximum absolute height at level {level}:",
+          details_max[-1])
+  
+  C=np.max(details_max)
+  detail_clim=(-C, C)
+  
+
+  
+  return detail_clim
+
+detail_clim= detail_color_limit(details)
+print(detail_clim)
+  
+plot_x3p(
+    surface,
+    height_matrix=details[1],
+    title="Level 1 Detail",
+    cmap="coolwarm",
+    clim=detail_clim
+) 
+  
+#Visualize approximation surfaces systematically using functions 
+
+def visualize_levels(surface,matrices,clim,z_scale,component, interactive=True):
+ 
+  if component not in ("approximations", "details"):
+    raise ValueError("Component can only be 'approximations' or 'details'")
+  
+  if component == "details":
+    cmap="coolwarm"
+  else:
+    cmap="viridis"
+  min_level=min(matrices)
+  for level in sorted(matrices, reverse=True):
+
+    
+    print(f"Level {level} General Info:")
+    
+    M = matrices[level]
+    
+    print("Minimum height:",np.min(M))
+    
+    print("Maximum height:",np.max(M))
+    
+    print("Standard deviation:", np.std(M))
+   
+    plot_x3p(
+    surface,
+    height_matrix=M,
+    title=f"Level {level} {component}",
+    cmap=cmap,
+    clim=clim,
+    z_scale=z_scale
+    )
+    
+    
+   #interactive feature
+    if level != min_level and interactive:
+      while True:
+        response = input("Press Enter to continue or Q to terminate the loop: ")
+        clean_response=response.strip().lower()#cleans up input 
+        
+        if clean_response == "q":
+          print("Quitting Program")
+          remaining_levels=level- min_level
+          print("Remaining levels unchecked:",remaining_levels)
+          return
+       
+        elif clean_response == "":
+          break #break while loop not plot for loop
+  
+        else: 
+          print("Invalid key")
+        
+        
+visualize_levels(surface,approximations,approx_clim,5,"approximations")
+visualize_levels(surface,details,detail_clim,5,"details")
+     
+#What to add next:
+#1) When you have evaluated all possible surfaces you should get a message at the end. 
+#2) Provide the option to skip to a specific level since someone may only be interested in one of them
+   
+   
+  
+  
+
+
+
+
+#Visualize detail surfaces
 
 
     
