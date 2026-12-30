@@ -262,8 +262,10 @@ plot_x3p(
 )
 
 #COLOR MAP LIMITS FOR APPROXIMATIONS AND DETAILS
+
 approx_clim = (surface_matrix.min(), surface_matrix.max())
 
+#Purpose: Calculate symmetric color limits when evaluating detail surfaces
 def detail_color_limit(details):
 
   details_max=[]
@@ -293,15 +295,21 @@ plot_x3p(
   
 #Visualize approximation surfaces systematically using functions 
 
-def visualize_levels(surface,matrices,clim,z_scale,component, interactive=True):
+#Purpose: Systematically visualize multiple decomposition levels
+
+def visualize_levels(surface,matrices,z_scale,component, interactive=True,clim=None):
  
   if component not in ("approximations", "details"):
     raise ValueError("Component can only be 'approximations' or 'details'")
   
   if component == "details":
     cmap="coolwarm"
+    if clim is None:
+      clim=detail_color_limit(matrices)
   else:
     cmap="viridis"
+    if clim is None :
+      clim = (surface.data.min(), surface.data.max())
   min_level=min(matrices)
   for level in sorted(matrices, reverse=True):
 
@@ -324,7 +332,7 @@ def visualize_levels(surface,matrices,clim,z_scale,component, interactive=True):
     clim=clim,
     z_scale=z_scale
     )
-    
+
     
    #interactive feature
     if level != min_level and interactive:
@@ -333,9 +341,9 @@ def visualize_levels(surface,matrices,clim,z_scale,component, interactive=True):
         clean_response=response.strip().lower()#cleans up input 
         
         if clean_response == "q":
-          print("Quitting Program")
-          remaining_levels=level- min_level
+          remaining_levels=level - min_level
           print("Remaining levels unchecked:",remaining_levels)
+          print("Quitting Program")
           return
        
         elif clean_response == "":
@@ -343,14 +351,12 @@ def visualize_levels(surface,matrices,clim,z_scale,component, interactive=True):
   
         else: 
           print("Invalid key")
+  print(f'All {component} levels have been displayed')
+ 
         
-        
-visualize_levels(surface,approximations,approx_clim,5,"approximations")
-visualize_levels(surface,details,detail_clim,5,"details")
+visualize_levels(surface,approximations,5,"approximations")
+visualize_levels(surface,details,5,"details")
      
-#What to add next:
-#1) When you have evaluated all possible surfaces you should get a message at the end. 
-#2) Provide the option to skip to a specific level since someone may only be interested in one of them
    
    
   
